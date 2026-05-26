@@ -1,8 +1,10 @@
-<p align="center">
-  <a href="https://px4.io">
-    <img src="docs/assets/site/px4_logo.svg" alt="PX4 Autopilot" width="240">
-  </a>
-</p>
+# CFAR PX4 Fork
+This repo is forked from the official PX4 source. It currently fixed at the 1.16.1 release commit. 
+Gazebo submodules are also modified to point to CFAR equivalents (PX4_SITL_gazebo for classic, and [PX4-gazebo-models](https://github.com/UVicCfAR/PX4-gazebo-models) for the 'new' gz). This is where custom aircraft models are maintained.
+
+After recursive cloning, you may run a SITL sim of a custom airframe as normal:
+`make px4_sitl gazebo_MIMIQ`
+# PX4 Drone Autopilot
 
 <p align="center">
   <em>The autopilot stack the industry builds on.</em>
