@@ -206,4 +206,4 @@ param set-default MIS_YAW_TMT 15         # Time alotted before failling transiti
 param set-default MIS_YAW_ERR 25         # Time alotted before failling transition yaw
 
 ########## Safety ############
-param set-default RTL_RETURN_ALT 40.0
+param set-default RTL_RETURN_ALT 30.0
