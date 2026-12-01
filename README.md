@@ -1,11 +1,20 @@
 # CFAR PX4 Fork
-This repo is forked from the official PX4 source. It currently fixed at the 1.16.1 release commit. 
-Gazebo submodules are also modified to point to CFAR equivalents (PX4_SITL_gazebo for classic, and [PX4-gazebo-models](https://github.com/UVicCfAR/PX4-gazebo-models) for the 'new' gz). This is where custom aircraft models are maintained.
+This repo is forked from the official PX4 source. It has been modified to include custom CfAR aircraft configurations and used fixed, stable release versions of the codebase. 
+Gazebo submodules are also modified to point to CFAR equivalents (PX4_SITL_gazebo for classic, and [PX4-gazebo-models](https://github.com/UVicCfAR/PX4-gazebo-models) for the 'new' gz). This is where custom aircraft simulation models are maintained.
 
-After recursive cloning, you may run a SITL sim of a custom airframe as normal:
-`make px4_sitl gazebo_MIMIQ`
+This is intended to be used on a Ubuntu 22.04 installation, with [Gazebo Classic](https://docs.px4.io/main/en/sim_gazebo_classic/) installed in place of Gazebo Harmonic.
+After recursive cloning and running the Ubuntu setup script (see [PX4 setup documentation](https://docs.px4.io/main/en/dev_setup/dev_env_linux_ubuntu), replacing the official repository with this fork), you may run a SITL sim of a custom airframe as normal:
+`make px4_sitl gazebo_dragonfly`
 
-To add new aircraft models in Gazebo Classic (assuming model source exists in the CfAR Gazebo Classic fork):
+## To select specific PX4 firmware versions for simulation and testing
+Current supported versions are `1.16.1` and `1.18.0`. Check available branch names in the repository (e.g. `CfAR-1.xy.z`)
+From the terminal in repo root:
+1. `git checkout CfAR-1.18.0`
+2. `make distclean`
+3. `git submodule update --init --recursive`
+4. Rebuild SITL target
+## To add new aircraft models in Gazebo Classic 
+(assuming model source exists in the CfAR Gazebo Classic fork)
 1. Create the Airframe Script in the ROMFS directory
 - e.g. `ROMFS/px4fmu_common/init.d-posix/airframes/22001_my_drone`
 - PX4 parameters are set here, including tuning, actuator setup and other autostart config
@@ -13,8 +22,13 @@ To add new aircraft models in Gazebo Classic (assuming model source exists in th
 3. Add the model to the 'models' list in `src/modules/simulation/simulator_mavlink/sitl_targets_gazebo.cmake`
 4. Run `make clean` and then build the new SITL target.
 
+# PX4 Autopilot
 
-# PX4 Drone Autopilot
+<p align="center">
+  <a href="https://px4.io">
+    <img src="docs/assets/site/px4_logo.svg" alt="PX4 Autopilot" width="240">
+  </a>
+</p>
 
 <p align="center">
   <em>The autopilot stack the industry builds on.</em>
