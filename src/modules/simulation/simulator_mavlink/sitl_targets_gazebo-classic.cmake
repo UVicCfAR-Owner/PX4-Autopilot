@@ -113,6 +113,7 @@ if(gazebo_FOUND)
 		MIMIQLight
 		MIMIQ
 		tarot_650
+		tarot_650_condor
 		dragonfly
 		otter
 		heron
