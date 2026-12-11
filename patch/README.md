@@ -4,7 +4,7 @@ The single patch adds the DroneCAN F32 receiver and reports `sensor_id`, CAN
 `priority`, and PX4 `device_id` in driver status. It uses the existing
 `sensor_mag` topic and does not add a custom ULog topic or change PX4 logging.
 
-Keep the scripts and patch together under `PX4-Autopilot/patch/`. After
+Keep the apply script and patch together under `PX4-Autopilot/patch/`. After
 checking out PX4 v1.18.0, run from the firmware source root:
 
 ```bash
@@ -12,10 +12,7 @@ bash patch/apply-bartington-f32-patch.sh --check  # Check without writing
 bash patch/apply-bartington-f32-patch.sh          # Apply once; safe to rerun
 ```
 
-For a native Ubuntu FMUv6X build, run
-`bash patch/setup-build-px4-v6x.sh`. It installs missing tools if needed and
-builds `build/px4_fmu-v6x_default/px4_fmu-v6x_default.px4` without flashing by
-default. Set `PX4_REPO` or `PX4_DIR` if the scripts are outside the checkout.
+Set `PX4_REPO` or `PX4_DIR` to point the apply script at a different checkout.
 
 ## If the old ULog patch is already applied
 
