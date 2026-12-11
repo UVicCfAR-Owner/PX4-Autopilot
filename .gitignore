@@ -1,0 +1,9 @@
+# PX4 source lives in separate Git checkouts.
+/PX4-Autopilot/
+/build/
+/.ccache/
+/.px4-setup.*/
+*.log
+*.swp
+.DS_Store
+/tests/__pycache__/

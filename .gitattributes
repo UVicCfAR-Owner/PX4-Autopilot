@@ -1,0 +1,4 @@
+# Keep Linux entry points and patch input usable from Windows checkouts.
+*.sh text eol=lf
+*.patch text eol=lf
+Dockerfile text eol=lf
