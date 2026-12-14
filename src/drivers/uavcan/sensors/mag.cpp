@@ -38,6 +38,9 @@
 #include "mag.hpp"
 
 #include <drivers/drv_hrt.h>
+#include <inttypes.h>
+#include <px4_platform_common/defines.h>
+#include <stdio.h>
 #include <systemlib/err.h>
 
 #include <lib/drivers/magnetometer/PX4Magnetometer.hpp>
@@ -47,7 +50,8 @@ const char *const UavcanMagnetometerBridge::NAME = "mag";
 UavcanMagnetometerBridge::UavcanMagnetometerBridge(uavcan::INode &node, NodeInfoPublisher *node_info_publisher) :
 	UavcanSensorBridgeBase("uavcan_mag", ORB_ID(sensor_mag), node_info_publisher),
 	_sub_mag(node),
-	_sub_mag2(node)
+	_sub_mag2(node),
+	_sub_mag_f32(node)
 {
 	set_device_type(DRV_MAG_DEVTYPE_UAVCAN);
 }
@@ -66,6 +70,13 @@ int UavcanMagnetometerBridge::init()
 	if (res2 < 0) {
 		PX4_ERR("failed to start uavcan sub2: %d", res2);
 		return res2;
+	}
+
+	const int res_f32 = _sub_mag_f32.start(MagF32CbBinder(this, &UavcanMagnetometerBridge::mag_f32_sub_cb));
+
+	if (res_f32 < 0) {
+		PX4_ERR("failed to start uavcan mag F32 sub: %d", res_f32);
+		return res_f32;
 	}
 
 	return 0;
@@ -131,6 +142,58 @@ UavcanMagnetometerBridge::mag2_sub_cb(const
 	const float z = msg.magnetic_field_ga[2];
 
 	mag->update(hrt_absolute_time(), x, y, z);
+}
+
+void UavcanMagnetometerBridge::mag_f32_sub_cb(const MagF32Rx &msg)
+{
+	const uint8_t sensor_id = msg.sensor_id;
+	const uint8_t priority = msg.getPriority().get();
+	const float x = msg.magnetic_field_ga[0];
+	const float y = msg.magnetic_field_ga[1];
+	const float z = msg.magnetic_field_ga[2];
+
+	if (!PX4_ISFINITE(x) || !PX4_ISFINITE(y) || !PX4_ISFINITE(z)) {
+		return;
+	}
+
+	const auto node_id = msg.getSrcNodeID().get();
+	auto *channel = get_channel_for_node(node_id, msg.getIfaceIndex());
+
+	if (channel == nullptr || channel->instance < 0 || channel->h_driver == nullptr) {
+		return;
+	}
+
+	auto *mag = static_cast<PX4Magnetometer *>(channel->h_driver);
+	const uint32_t device_id = mag->get_device_id();
+	const auto instance = static_cast<unsigned>(channel->instance);
+
+	if (instance < ORB_MULTI_MAX_INSTANCES) {
+		_f32_identity[instance].sensor_id.store(sensor_id);
+		_f32_identity[instance].priority.store(priority);
+		_f32_identity[instance].device_id.store(device_id);
+	}
+
+	if (_node_info_publisher != nullptr) {
+		_node_info_publisher->registerDeviceCapability(node_id, device_id,
+				NodeInfoPublisher::DeviceCapability::MAGNETOMETER);
+	}
+
+	mag->update(hrt_absolute_time(), x, y, z);
+}
+
+void UavcanMagnetometerBridge::print_status() const
+{
+	UavcanSensorBridgeBase::print_status();
+
+	for (unsigned i = 0; i < ORB_MULTI_MAX_INSTANCES; ++i) {
+		const uint32_t device_id = _f32_identity[i].device_id.load();
+
+		if (device_id != 0) {
+			printf("Bartington F32 instance %u: sensor_id=%u, priority=%u, device_id=%" PRIu32 "\n",
+			       i, static_cast<unsigned>(_f32_identity[i].sensor_id.load()),
+			       static_cast<unsigned>(_f32_identity[i].priority.load()), device_id);
+		}
+	}
 }
 
 int UavcanMagnetometerBridge::init_driver(uavcan_bridge::Channel *channel)

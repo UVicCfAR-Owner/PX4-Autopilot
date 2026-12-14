@@ -39,6 +39,8 @@
 
 #include "sensor_bridge.hpp"
 
+#include <com/mag/equipment/ahrs/MagneticFieldStrengthF32.hpp>
+#include <px4_platform_common/atomic.h>
 #include <uavcan/equipment/ahrs/MagneticFieldStrength.hpp>
 #include <uavcan/equipment/ahrs/MagneticFieldStrength2.hpp>
 
@@ -52,6 +54,7 @@ public:
 	const char *get_name() const override { return NAME; }
 
 	int init() override;
+	void print_status() const override;
 
 private:
 
@@ -70,6 +73,21 @@ private:
 		(const uavcan::ReceivedDataStructure<uavcan::equipment::ahrs::MagneticFieldStrength2> &) >
 		Mag2CbBinder;
 
+	using MagF32 = com::mag::equipment::ahrs::MagneticFieldStrengthF32;
+	using MagF32Rx = uavcan::ReceivedDataStructure<MagF32>;
+	using MagF32CbBinder = uavcan::MethodBinder<UavcanMagnetometerBridge *,
+	      void (UavcanMagnetometerBridge::*)(const MagF32Rx &)>;
+
+	void mag_f32_sub_cb(const MagF32Rx &msg);
+
 	uavcan::Subscriber<uavcan::equipment::ahrs::MagneticFieldStrength, MagCbBinder> _sub_mag;
 	uavcan::Subscriber<uavcan::equipment::ahrs::MagneticFieldStrength2, Mag2CbBinder> _sub_mag2;
+	uavcan::Subscriber<MagF32, MagF32CbBinder> _sub_mag_f32;
+
+	struct F32Identity {
+		px4::atomic<uint32_t> device_id{0};
+		px4::atomic<uint8_t> sensor_id{0};
+		px4::atomic<uint8_t> priority{0};
+	};
+	F32Identity _f32_identity[ORB_MULTI_MAX_INSTANCES]{};
 };

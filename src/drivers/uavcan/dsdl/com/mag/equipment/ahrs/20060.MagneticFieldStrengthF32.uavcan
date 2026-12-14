@@ -1,0 +1,8 @@
+#
+# Bartington UAS-Mag SW4952A v1.9, MAG_DATA_FORMAT=2. Field values are in Gauss.
+# The covariance array is unused by the sensor but is part of the data type.
+#
+
+uint8 sensor_id
+float32[3] magnetic_field_ga
+float32[<=9] magnetic_field_covariance

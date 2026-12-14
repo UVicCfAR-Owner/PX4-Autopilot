@@ -107,6 +107,7 @@ target_include_directories(uavcan_${UAVCAN_DRIVER}_driver PUBLIC
 set(DSDLC_INPUTS
 	"${DSDLC_DIR}/ardupilot"
 	"${DSDLC_DIR}/com"
+	"${CMAKE_CURRENT_SOURCE_DIR}/dsdl/com"
 	"${DSDLC_DIR}/cuav"
 	"${DSDLC_DIR}/dronecan"
 	"${DSDLC_DIR}/uavcan"
