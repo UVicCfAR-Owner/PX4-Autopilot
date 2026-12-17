@@ -66,8 +66,9 @@ px4_add_romfs_files(
 	1061_gazebo-classic_r1_rover
 	1062_flightgear_tf-r1
 	1070_gazebo-classic_boat
-	
+
 	# CFAR MODELS
+	4106_gz_0106-BATCopter
 	1094_gazebo-classic_mini_e
 	1106_gazebo-classic_tarot_650
 	1120_gazebo-classic_MIMIQ
@@ -75,7 +76,7 @@ px4_add_romfs_files(
 	1152_gazebo-classic_otter
 	1161_gazebo-classic_dragonfly
 	1162_gazebo-classic_heron
-	
+
 	2507_gazebo-classic_cloudship
 
 	3010_jsbsim_quadrotor_x
@@ -118,7 +119,7 @@ px4_add_romfs_files(
 	10041_sihsim_airplane
 	10042_sihsim_xvert
 	10043_sihsim_standard_vtol
-	
+
 	17001_flightgear_tf-g1
 	17002_flightgear_tf-g2
 
